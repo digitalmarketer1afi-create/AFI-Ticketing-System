@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IT Support Portal | Annapolis Finance Inc.</title>
+    <!-- Lucide Icons for a professional IT look -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --dark: #111827;
+            --bg: #f8fafc;
+            --text: #334155;
+            --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+        }
+
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            margin: 0;
+            line-height: 1.5;
+        }
+
+        header {
+            background: var(--dark);
+            color: white;
+            padding: 40px 20px;
+            text-align: center;
+        }
+
+        .logo-container {
+            margin-bottom: 15px;
+        }
+
+        /* Replace the placeholder URL with your actual logo */
+        .company-logo {
+            max-width: 180px;
+            height: auto;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5));
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 1.8rem;
+            letter-spacing: -0.025em;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: -30px auto 40px auto;
+            padding: 0 20px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+        }
+
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            border: 1px solid #e2e8f0;
+        }
+
+        .card h2 {
+            margin-top: 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--dark);
+            font-size: 1.4rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: #64748b;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 15px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 1rem;
+            transition: border-color 0.2s;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+            ring: 2px var(--primary);
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: opacity 0.2s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+        }
+
+        button:hover { opacity: 0.9; }
+        button:disabled { background: #94a3b8; cursor: not-allowed; }
+
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            display: none; /* Hidden until needed */
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+        }
+
+        /* Responsive Tweak */
+        @media (max-width: 600px) {
+            .grid { grid-template-columns: 1fr; }
+            header { padding: 30px 15px; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="logo-container">
+        <!-- REPLACE SRC WITH YOUR LOGO FILENAME -->
+        <img src="./Image/AFI Logo.png" alt="Company Logo" class="company-logo">
+    </div>
+    <h1>IT Support Portal</h1>
+</header>
+
+<div class="container">
+    <div class="grid">
+        <!-- CREATE SECTION -->
+        <div class="card">
+            <h2><i data-lucide="plus-circle"></i> Create Ticket</h2>
+            <form id="ticketForm">
+                <label>Full Name</label>
+                <input name="name" placeholder="John Doe" required>
+                
+                <label>Email Address</label>
+                <input name="email" type="email" placeholder="john@example.com" required>
+
+                <label>Issue Category</label>
+                <select name="category">
+                    <option>Technical Issue</option>
+                    <option>Billing</option>
+                    <option>General Inquiry</option>
+                </select>
+
+                <label>Priority</label>
+                <select name="priority">
+                    <option>Low</option>
+                    <option>Medium</option>
+                    <option>High</option>
+                </select>
+
+                <label>Message</label>
+                <textarea name="message" rows="4" placeholder="Describe your issue..." required></textarea>
+
+                <button type="submit" id="submitBtn">
+                    <i data-lucide="send"></i> Submit Ticket
+                </button>
+            </form>
+            <div id="submitResult" class="result"></div>
+        </div>
+
+        <!-- TRACK SECTION -->
+        <div class="card">
+            <h2><i data-lucide="search"></i> Track Ticket</h2>
+            <p style="color: #64748b; font-size: 0.9rem;">Enter your Ticket ID to see real-time updates.</p>
+            
+            <label>Ticket ID</label>
+            <input id="ticketId" placeholder="TICKET-XXXXXX">
+            <button onclick="trackTicket()" id="trackBtn">
+                <i data-lucide="map-pin"></i> Check Status
+            </button>
+
+            <div id="trackResult" class="result"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Initialize Lucide Icons
+    lucide.createIcons();
+
+    const API_URL = "https://script.google.com/macros/s/AKfycbwolOZHE_fSOWZfUjcfKJfxEOt3hxG2JDeloJbhYuhwE3zVAmREBjhO3XnrqcvA1Mak/exec";
+
+    /* ======================
+       SUBMIT TICKET
+    ====================== */
+    document.getElementById("ticketForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const submitResult = document.getElementById("submitResult");
+        const submitBtn = document.getElementById("submitBtn");
+
+        const formData = {
+            name: e.target.name.value,
+            email: e.target.email.value,
+            category: e.target.category.value,
+            message: e.target.message.value,
+            priority: e.target.priority.value
+        };
+
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = `<i data-lucide="loader-2" class="animate-spin"></i> Processing...`;
+        lucide.createIcons();
+
+        try {
+            await fetch(API_URL, {
+                method: "POST",
+                mode: "no-cors", 
+                body: JSON.stringify(formData)
+            });
+
+            submitResult.style.display = "block";
+            submitResult.style.background = "#dcfce7";
+            submitResult.style.color = "#166534";
+            submitResult.innerHTML = "<strong>✅ Success!</strong> Your ticket has been submitted. We will contact you shortly. Note: If you don't see it, please check your Junk/Spam folder and mark us as 'Not Junk'.";
+            e.target.reset();
+        } catch (error) {
+            submitResult.style.display = "block";
+            submitResult.style.background = "#fee2e2";
+            submitResult.style.color = "#991b1b";
+            submitResult.innerHTML = "<strong>❌ Error:</strong> Could not connect to the server.";
+        } finally {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = `<i data-lucide="send"></i> Submit Ticket`;
+            lucide.createIcons();
+        }
+    });
+
+    /* ======================
+       TRACK TICKET
+    ====================== */
+    async function trackTicket() {
+        const id = document.getElementById("ticketId").value;
+        const trackResult = document.getElementById("trackResult");
+        const trackBtn = document.getElementById("trackBtn");
+
+        if(!id) return alert("Please enter a Ticket ID");
+
+        trackResult.style.display = "block";
+        trackResult.style.background = "#f1f5f9";
+        trackResult.innerHTML = "Searching database...";
+        trackBtn.disabled = true;
+
+        try {
+            const res = await fetch(API_URL + "?id=" + id);
+            const data = await res.json();
+
+            if (data.error) {
+                trackResult.style.background = "#fee2e2";
+                trackResult.innerHTML = "❌ <strong>Ticket Not Found</strong>. Please verify your ID.";
+                return;
+            }
+
+            trackResult.style.background = "white";
+            trackResult.style.border = "1px solid #e2e8f0";
+            trackResult.innerHTML = `
+                <div style="border-bottom: 1px solid #eee; padding-bottom: 10px; margin-bottom: 10px;">
+                    <span class="status-badge" style="background:#dcfce7; color:#166534">${data.status}</span>
+                </div>
+                <p><strong>Name:</strong> ${data.name}</p>
+                <p><strong>Category:</strong> ${data.category}</p>
+                <p><strong>Message:</strong> <span style="color:#64748b">${data.message}</span></p>
+                <p style="font-size:0.8rem; color:#94a3b8; margin-top:10px;">Updated on: ${data.date}</p>
+            `;
+        } catch (err) {
+            trackResult.innerHTML = "❌ Connection error.";
+        } finally {
+            trackBtn.disabled = false;
+        }
+    }
+</script>
+</body>
+</html>
